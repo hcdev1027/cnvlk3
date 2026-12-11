@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Trắc Nghiệm E-Ink (Kindle)</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+/* E-Ink Strict 2-Color Palette (#FFFFFF / #000000) - Zero Ghosting */
+* {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  background-image: none !important;
+  transition: none !important;
+  animation: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #FFFFFF;
+  color: #000000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.3;
+  -webkit-text-size-adjust: 100%;
+}
+
+.katex, .katex * {
+  color: #000000 !important;
+}
+
+button {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #FFFFFF;
+  color: #000000;
+  border: 2px solid #000000;
+  margin: 0;
+  cursor: pointer;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #FFFFFF;
+  color: #000000;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+/* View Containers */
+.view-panel {
+  width: 100%;
+  height: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.hidden-view {
+  display: none !important;
+}
+
+/* ---------------- MENU VIEW ---------------- */
+#menu-header {
+  border-bottom: 2px solid #000000;
+  padding: 6px 8px;
+  background: #FFFFFF;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+#menu-title {
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+#subject-tabs {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.tab-btn {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 6px 4px;
+  border: 2px solid #000000;
+  background: #FFFFFF;
+  color: #000000;
+}
+
+.tab-btn + .tab-btn {
+  margin-left: 6px;
+}
+
+.tab-btn.active {
+  background: #000000;
+  color: #FFFFFF;
+}
+
+#chapter-list {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  overflow: hidden;
+  padding: 6px 8px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-pack: start;
+  -webkit-justify-content: flex-start;
+  justify-content: flex-start;
+}
+
+.chapter-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border: 2px solid #000000;
+  background: #FFFFFF;
+  color: #000000;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.25;
+  display: block;
+}
+
+.chapter-btn-title {
+  font-weight: bold;
+  display: block;
+}
+
+.chapter-btn-meta {
+  font-size: 14px;
+  display: block;
+  margin-top: 2px;
+}
+
+#menu-footer {
+  border-top: 2px solid #000000;
+  padding: 6px 8px;
+  background: #FFFFFF;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.page-btn {
+  min-height: 44px;
+  min-width: 110px;
+  padding: 6px 10px;
+  font-size: 16px;
+  font-weight: bold;
+  border: 2px solid #000000;
+  background: #FFFFFF;
+  color: #000000;
+}
+
+.page-btn.disabled {
+  background: #FFFFFF;
+  color: #000000;
+  border-style: dashed;
+}
+
+#menu-page-info {
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* ---------------- QUIZ VIEW ---------------- */
+#quiz-header {
+  border-bottom: 2px solid #000000;
+  padding: 5px 8px;
+  background: #FFFFFF;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+#btn-back-menu {
+  min-height: 40px;
+  padding: 4px 10px;
+  font-size: 16px;
+  font-weight: bold;
+  border: 2px solid #000000;
+  background: #FFFFFF;
+  color: #000000;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+#quiz-chapter-label {
+  font-size: 15px;
+  font-weight: bold;
+  padding: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  text-align: center;
+}
+
+#quiz-stats {
+  font-size: 15px;
+  font-weight: bold;
+  white-space: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+#q-area {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  overflow: hidden;
+  padding: 6px 8px 2px 8px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-pack: start;
+  -webkit-justify-content: flex-start;
+  justify-content: flex-start;
+}
+
+#q-text {
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 1.3;
+  margin-bottom: 4px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+#q-text p {
+  margin: 2px 0;
+}
+
+#quiz-view.has-image #q-text {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+#q-img-wrap {
+  display: none;
+  text-align: center;
+  width: 100%;
+  overflow: hidden;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+#quiz-view.has-image #q-img-wrap {
+  display: block;
+}
+
+#q-img-wrap img {
+  display: block;
+  margin: 4px auto;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 2px solid #000000;
+  background: #FFFFFF;
+  -webkit-filter: grayscale(100%) contrast(120%);
+  filter: grayscale(100%) contrast(120%);
+}
+
+#q-img-caption {
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+  margin: 2px 0;
+}
+
+/* Options Area */
+#options-wrap {
+  padding: 4px 8px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.opt-btn {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 2px solid #000000;
+  background: #FFFFFF;
+  color: #000000;
+  text-align: left;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.opt-btn:last-child {
+  margin-bottom: 0;
+}
+
+#quiz-view.has-image .opt-btn {
+  min-height: 38px;
+  padding: 5px 8px;
+  margin-bottom: 4px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.opt-btn img {
+  max-height: 44px;
+  width: auto;
+  max-width: 100%;
+  vertical-align: middle;
+  background: #FFFFFF;
+  -webkit-filter: grayscale(100%) contrast(120%);
+  filter: grayscale(100%) contrast(120%);
+}
+
+#quiz-view.has-image .opt-btn img {
+  max-height: 34px;
+}
+
+.opt-key {
+  font-weight: bold;
+  margin-right: 4px;
+}
+
+.opt-badge {
+  font-weight: bold;
+  margin-right: 6px;
+}
+
+.opt-btn.opt-selected {
+  background: #000000;
+  color: #FFFFFF;
+}
+
+.opt-btn.opt-selected .katex,
+.opt-btn.opt-selected .katex * {
+  color: #FFFFFF !important;
+}
+
+.opt-btn.opt-correct-hint {
+  background: #FFFFFF;
+  color: #000000;
+  border: 4px solid #000000;
+  font-weight: bold;
+}
+
+/* Bottom Navigation */
+#quiz-footer {
+  border-top: 2px solid #000000;
+  padding: 6px 8px;
+  background: #FFFFFF;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.nav-btn {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 48px;
+  padding: 6px 4px;
+  font-size: 18px;
+  font-weight: bold;
+  border: 2px solid #000000;
+  background: #FFFFFF;
+  color: #000000;
+  text-align: center;
+}
+
+.nav-btn + .nav-btn {
+  margin-left: 6px;
+}
+
+#quiz-view.has-image .nav-btn {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.nav-btn.disabled {
+  border-style: dashed;
+}
+
+#status-msg {
+  padding: 16px;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* ---------------- IMAGE ZOOM OVERLAY ---------------- */
+#img-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  background: #FFFFFF;
+  color: #000000;
+  overflow: hidden;
+}
+
+#overlay-banner {
+  width: 100%;
+  background: #000000;
+  color: #FFFFFF;
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  border-bottom: 2px solid #000000;
+}
+
+#overlay-body {
+  width: 100%;
+  height: 90%;
+  height: 90vh;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+#overlay-img {
+  max-width: 98vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: auto;
+  background: #FFFFFF;
+  -webkit-filter: grayscale(100%) contrast(120%);
+  filter: grayscale(100%) contrast(120%);
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- CHAPTER MENU VIEW -->
+  <div id="menu-view" class="view-panel">
+    <div id="menu-header">
+      <div id="menu-title">ÔN TẬP TRẮC NGHIỆM (E-INK)</div>
+      <div id="subject-tabs">
+        <button type="button" id="tab-cnkl" class="tab-btn active">Công nghệ kim loại</button>
+        <button type="button" id="tab-csctm" class="tab-btn">Cơ sở chế tạo máy</button>
+      </div>
+    </div>
+    <div id="chapter-list"></div>
+    <div id="menu-footer">
+      <button type="button" id="btn-menu-prev" class="page-btn">&lt; Trang trước</button>
+      <div id="menu-page-info">Trang 1/1</div>
+      <button type="button" id="btn-menu-next" class="page-btn">Trang sau &gt;</button>
+    </div>
+  </div>
+
+  <!-- QUIZ VIEW -->
+  <div id="quiz-view" class="view-panel hidden-view">
+    <div id="quiz-header">
+      <button type="button" id="btn-back-menu">[Chương]</button>
+      <div id="quiz-chapter-label">...</div>
+      <div id="quiz-stats">Câu 0/0 | Đúng: 0</div>
+    </div>
+
+    <div id="q-area">
+      <div id="q-text"></div>
+      <div id="q-img-wrap"></div>
+    </div>
+
+    <div id="options-wrap"></div>
+
+    <div id="quiz-footer">
+      <button type="button" id="btn-prev" class="nav-btn">Câu trước</button>
+      <button type="button" id="btn-reset" class="nav-btn">Làm lại</button>
+      <button type="button" id="btn-next" class="nav-btn">Câu sau</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN IMAGE ZOOM OVERLAY -->
+<div id="img-overlay">
+  <div id="overlay-banner">[ Chạm vào màn hình để đóng ảnh ]</div>
+  <div id="overlay-body">
+    <img id="overlay-img" alt="Phóng to hình ảnh">
+  </div>
+</div>
+
+<script src="data/manifest.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/contrib/auto-render.min.js"></script>
+<script>
+(function () {
+  var STORAGE_KEY = 'kindle_quiz_v3_state';
+  var CHAPTERS_PER_PAGE = 5;
+
+  var appState = {
+    lastChapterId: null,
+    chapters: {}
+  };
+
+  var currentSubject = 'cnkl';
+  var menuPage = 0;
+  var currentChapterMeta = null;
+  var currentQuestions = [];
+  var activeScriptEl = null;
+  var activeLoadedId = null;
+  var resetConfirmPending = false;
+
+  var menuView = document.getElementById('menu-view');
+  var quizView = document.getElementById('quiz-view');
+  var tabCnkl = document.getElementById('tab-cnkl');
+  var tabCsctm = document.getElementById('tab-csctm');
+  var chapterListEl = document.getElementById('chapter-list');
+  var btnMenuPrev = document.getElementById('btn-menu-prev');
+  var btnMenuNext = document.getElementById('btn-menu-next');
+  var menuPageInfo = document.getElementById('menu-page-info');
+
+  var btnBackMenu = document.getElementById('btn-back-menu');
+  var quizHeader = document.getElementById('quiz-header');
+  var quizChapterLabel = document.getElementById('quiz-chapter-label');
+  var quizStats = document.getElementById('quiz-stats');
+  var qArea = document.getElementById('q-area');
+  var qTextEl = document.getElementById('q-text');
+  var qImgWrap = document.getElementById('q-img-wrap');
+  var optionsWrap = document.getElementById('options-wrap');
+  var quizFooter = document.getElementById('quiz-footer');
+  var btnPrev = document.getElementById('btn-prev');
+  var btnReset = document.getElementById('btn-reset');
+  var btnNext = document.getElementById('btn-next');
+
+  var imgOverlay = document.getElementById('img-overlay');
+  var overlayImg = document.getElementById('overlay-img');
+
+  function loadState() {
+    var raw = null;
+    var parsed = null;
+    try {
+      if (window.localStorage) {
+        raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (!parsed.chapters || typeof parsed.chapters !== 'object') {
+              parsed.chapters = {};
+            }
+            appState = parsed;
+          }
+        }
+      }
+    } catch (e) {
+      appState = { lastChapterId: null, chapters: {} };
+    }
+  }
+
+  function saveState() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      }
+    } catch (e) {
+      /* Ignore storage quota or blocked localStorage errors on Kindle */
+    }
+  }
+
+  function getChapterProgress(chapterId) {
+    if (!appState.chapters[chapterId]) {
+      appState.chapters[chapterId] = {
+        idx: 0,
+        answers: {},
+        score: 0
+      };
+    }
+    return appState.chapters[chapterId];
+  }
+
+  function countAnswered(answersObj) {
+    var count = 0;
+    var k;
+    for (k in answersObj) {
+      if (Object.prototype.hasOwnProperty.call(answersObj, k)) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  var SHAPE_MAP = {
+    'a\u0302': '\u00e2', 'A\u0302': '\u00c2',
+    'a\u0306': '\u0103', 'A\u0306': '\u0102',
+    'e\u0302': '\u00ea', 'E\u0302': '\u00ca',
+    'o\u0302': '\u00f4', 'O\u0302': '\u00d4',
+    'o\u031B': '\u01a1', 'O\u031B': '\u01a0',
+    'u\u031B': '\u01b0', 'U\u031B': '\u01af'
+  };
+
+  var TONE_MAP = {
+    'a\u0300': '\u00e0', 'a\u0301': '\u00e1', 'a\u0309': '\u1ea3', 'a\u0303': '\u00e3', 'a\u0323': '\u1ea1',
+    'A\u0300': '\u00c0', 'A\u0301': '\u00c1', 'A\u0309': '\u1ea2', 'A\u0303': '\u00c3', 'A\u0323': '\u1ea0',
+    '\u0103\u0300': '\u1eb1', '\u0103\u0301': '\u1eaf', '\u0103\u0309': '\u1eb3', '\u0103\u0303': '\u1eb5', '\u0103\u0323': '\u1eb7',
+    '\u0102\u0300': '\u1eb0', '\u0102\u0301': '\u1eae', '\u0102\u0309': '\u1eb2', '\u0102\u0303': '\u1eb4', '\u0102\u0323': '\u1eb6',
+    '\u00e2\u0300': '\u1ea7', '\u00e2\u0301': '\u1ea5', '\u00e2\u0309': '\u1ea9', '\u00e2\u0303': '\u1eab', '\u00e2\u0323': '\u1ead',
+    '\u00c2\u0300': '\u1ea6', '\u00c2\u0301': '\u1ea4', '\u00c2\u0309': '\u1ea8', '\u00c2\u0303': '\u1eaa', '\u00c2\u0323': '\u1eac',
+    'e\u0300': '\u00e8', 'e\u0301': '\u00e9', 'e\u0309': '\u1ebb', 'e\u0303': '\u1ebd', 'e\u0323': '\u1eb9',
+    'E\u0300': '\u00c8', 'E\u0301': '\u00c9', 'E\u0309': '\u1eba', 'E\u0303': '\u1ebc', 'E\u0323': '\u1eb8',
+    '\u00ea\u0300': '\u1ec1', '\u00ea\u0301': '\u1ebf', '\u00ea\u0309': '\u1ec3', '\u00ea\u0303': '\u1ec5', '\u00ea\u0323': '\u1ec7',
+    '\u00ca\u0300': '\u1ec0', '\u00ca\u0301': '\u1ebe', '\u00ca\u0309': '\u1ec2', '\u00ca\u0303': '\u1ec4', '\u00ca\u0323': '\u1ec6',
+    'i\u0300': '\u00ec', 'i\u0301': '\u00ed', 'i\u0309': '\u1ec9', 'i\u0303': '\u0129', 'i\u0323': '\u1ecb',
+    'I\u0300': '\u00cc', 'I\u0301': '\u00cd', 'I\u0309': '\u1ec8', 'I\u0303': '\u0128', 'I\u0323': '\u1eca',
+    'o\u0300': '\u00f2', 'o\u0301': '\u00f3', 'o\u0309': '\u1ecf', 'o\u0303': '\u00f5', 'o\u0323': '\u1ecd',
+    'O\u0300': '\u00d2', 'O\u0301': '\u00d3', 'O\u0309': '\u1ece', 'O\u0303': '\u00d5', 'O\u0323': '\u1ecc',
+    '\u00f4\u0300': '\u1ed3', '\u00f4\u0301': '\u1ed1', '\u00f4\u0309': '\u1ed5', '\u00f4\u0303': '\u1ed7', '\u00f4\u0323': '\u1ed9',
+    '\u00d4\u0300': '\u1ed2', '\u00d4\u0301': '\u1ed0', '\u00d4\u0309': '\u1ed4', '\u00d4\u0303': '\u1ed6', '\u00d4\u0323': '\u1ed8',
+    '\u01a1\u0300': '\u1edd', '\u01a1\u0301': '\u1edb', '\u01a1\u0309': '\u1edf', '\u01a1\u0303': '\u1ee1', '\u01a1\u0323': '\u1ee3',
+    '\u01a0\u0300': '\u1edc', '\u01a0\u0301': '\u1eda', '\u01a0\u0309': '\u1ede', '\u01a0\u0303': '\u1ee0', '\u01a0\u0323': '\u1ee2',
+    'u\u0300': '\u00f9', 'u\u0301': '\u00fa', 'u\u0309': '\u1ee7', 'u\u0303': '\u0169', 'u\u0323': '\u1ee5',
+    'U\u0300': '\u00d9', 'U\u0301': '\u00da', 'U\u0309': '\u1ee6', 'U\u0303': '\u0168', 'U\u0323': '\u1ee4',
+    '\u01b0\u0300': '\u1eeb', '\u01b0\u0301': '\u1ee9', '\u01b0\u0309': '\u1eed', '\u01b0\u0303': '\u1eef', '\u01b0\u0323': '\u1ef1',
+    '\u01af\u0300': '\u1eea', '\u01af\u0301': '\u1ee8', '\u01af\u0309': '\u1eec', '\u01af\u0303': '\u1eee', '\u01af\u0323': '\u1ef0',
+    'y\u0300': '\u1ef3', 'y\u0301': '\u00fd', 'y\u0309': '\u1ef7', 'y\u0303': '\u1ef9', 'y\u0323': '\u1ef5',
+    'Y\u0300': '\u1ef2', 'Y\u0301': '\u00dd', 'Y\u0309': '\u1ef6', 'Y\u0303': '\u1ef8', 'Y\u0323': '\u1ef4'
+  };
+
+  function toVietnameseNFC(str) {
+    var s;
+    if (!str) {
+      return '';
+    }
+    s = String(str);
+    s = s.replace(/([\u0300\u0301\u0303\u0309\u0323\u00B4])([\u0302\u0306\u031B])/g, '$2$1');
+    s = s.replace(/([aAeEoOuU])([\u0302\u0306\u031B])/g, function (m, base, mark) {
+      var mapped = SHAPE_MAP[base + mark];
+      return mapped ? mapped : m;
+    });
+    s = s.replace(/([a\u0103\u00e2e\u00eaio\u00f4\u01a1u\u01b0yA\u0102\u00c2E\u00caIO\u00d4\u01a0U\u01afY])([\u0300\u0301\u0309\u0303\u0323\u00B4])/g, function (m, vowel, tone) {
+      var normalizedTone = (tone === '\u00B4') ? '\u0301' : tone;
+      var mapped = TONE_MAP[vowel + normalizedTone];
+      return mapped ? mapped : m;
+    });
+    return s;
+  }
+
+  function clearNode(el) {
+    var imgs;
+    var btns;
+    var i;
+    if (!el) {
+      return;
+    }
+    imgs = el.getElementsByTagName('img');
+    for (i = 0; i < imgs.length; i += 1) {
+      imgs[i].onclick = null;
+      imgs[i].onload = null;
+      imgs[i].src = '';
+    }
+    btns = el.getElementsByTagName('button');
+    for (i = 0; i < btns.length; i += 1) {
+      btns[i].onclick = null;
+    }
+    el.innerHTML = '';
+  }
+
+  function addClass(el, cls) {
+    if (!el) {
+      return;
+    }
+    if ((' ' + el.className + ' ').indexOf(' ' + cls + ' ') === -1) {
+      el.className = el.className ? (el.className + ' ' + cls) : cls;
+    }
+  }
+
+  function removeClass(el, cls) {
+    if (!el || !el.className) {
+      return;
+    }
+    el.className = (' ' + el.className + ' ')
+      .replace(' ' + cls + ' ', ' ')
+      .replace(/^\s+|\s+$/g, '');
+  }
+
+  function findManifestById(id) {
+    var list = window.QUIZ_MANIFEST || [];
+    var i;
+    for (i = 0; i < list.length; i += 1) {
+      if (list[i].id === id) {
+        return list[i];
+      }
+    }
+    return null;
+  }
+
+  function getChaptersForSubject(subjectId) {
+    var list = window.QUIZ_MANIFEST || [];
+    var result = [];
+    var i;
+    for (i = 0; i < list.length; i += 1) {
+      if (list[i].subjectId === subjectId) {
+        result.push(list[i]);
+      }
+    }
+    return result;
+  }
+
+  function renderMenu() {
+    var list = getChaptersForSubject(currentSubject);
+    var totalPages = Math.ceil(list.length / CHAPTERS_PER_PAGE);
+    var startIdx;
+    var endIdx;
+    var i;
+    var item;
+    var prog;
+    var doneCount;
+    var btn;
+    var titleSpan;
+    var metaSpan;
+
+    if (totalPages < 1) {
+      totalPages = 1;
+    }
+    if (menuPage >= totalPages) {
+      menuPage = totalPages - 1;
+    }
+    if (menuPage < 0) {
+      menuPage = 0;
+    }
+
+    if (currentSubject === 'cnkl') {
+      addClass(tabCnkl, 'active');
+      removeClass(tabCsctm, 'active');
+    } else {
+      addClass(tabCsctm, 'active');
+      removeClass(tabCnkl, 'active');
+    }
+
+    clearNode(chapterListEl);
+
+    startIdx = menuPage * CHAPTERS_PER_PAGE;
+    endIdx = startIdx + CHAPTERS_PER_PAGE;
+    if (endIdx > list.length) {
+      endIdx = list.length;
+    }
+
+    for (i = startIdx; i < endIdx; i += 1) {
+      item = list[i];
+      prog = appState.chapters[item.id];
+      doneCount = prog ? countAnswered(prog.answers || {}) : 0;
+
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chapter-btn';
+
+      titleSpan = document.createElement('span');
+      titleSpan.className = 'chapter-btn-title';
+      titleSpan.appendChild(document.createTextNode(toVietnameseNFC(item.title)));
+
+      metaSpan = document.createElement('span');
+      metaSpan.className = 'chapter-btn-meta';
+      metaSpan.appendChild(
+        document.createTextNode(
+          'Tổng: ' + item.count + ' câu | Đã làm: ' + doneCount + ' | Đúng: ' + (prog ? prog.score : 0)
+        )
+      );
+
+      btn.appendChild(titleSpan);
+      btn.appendChild(metaSpan);
+
+      (function (metaItem) {
+        btn.onclick = function () {
+          openChapter(metaItem);
+        };
+      })(item);
+
+      chapterListEl.appendChild(btn);
+    }
+
+    menuPageInfo.innerHTML = 'Trang ' + (menuPage + 1) + '/' + totalPages;
+    if (menuPage <= 0) {
+      addClass(btnMenuPrev, 'disabled');
+    } else {
+      removeClass(btnMenuPrev, 'disabled');
+    }
+    if (menuPage >= totalPages - 1) {
+      addClass(btnMenuNext, 'disabled');
+    } else {
+      removeClass(btnMenuNext, 'disabled');
+    }
+  }
+
+  function showMenuView() {
+    closeZoom();
+    resetConfirmPending = false;
+    btnReset.innerHTML = 'Làm lại';
+    removeClass(menuView, 'hidden-view');
+    addClass(quizView, 'hidden-view');
+    renderMenu();
+  }
+
+  function showQuizView() {
+    addClass(menuView, 'hidden-view');
+    removeClass(quizView, 'hidden-view');
+  }
+
+  function unloadPreviousChapterData() {
+    if (activeScriptEl && activeScriptEl.parentNode) {
+      activeScriptEl.onload = null;
+      activeScriptEl.onreadystatechange = null;
+      activeScriptEl.onerror = null;
+      activeScriptEl.parentNode.removeChild(activeScriptEl);
+      activeScriptEl = null;
+    }
+    if (activeLoadedId && window.QUIZ_BANK && window.QUIZ_BANK[activeLoadedId]) {
+      try {
+        delete window.QUIZ_BANK[activeLoadedId];
+      } catch (e) {
+        window.QUIZ_BANK[activeLoadedId] = null;
+      }
+      activeLoadedId = null;
+    }
+  }
+
+  function loadChapterScript(meta, onSuccess, onFailure) {
+    var scriptEl;
+    var done = false;
+
+    if (window.QUIZ_BANK && window.QUIZ_BANK[meta.id] && window.QUIZ_BANK[meta.id].questions) {
+      activeLoadedId = meta.id;
+      onSuccess(window.QUIZ_BANK[meta.id]);
+      return;
+    }
+
+    unloadPreviousChapterData();
+
+    scriptEl = document.createElement('script');
+    scriptEl.type = 'text/javascript';
+    scriptEl.src = meta.file;
+
+    function finishLoad() {
+      if (done) {
+        return;
+      }
+      done = true;
+      activeLoadedId = meta.id;
+      if (window.QUIZ_BANK && window.QUIZ_BANK[meta.id] && window.QUIZ_BANK[meta.id].questions) {
+        onSuccess(window.QUIZ_BANK[meta.id]);
+      } else {
+        onFailure();
+      }
+    }
+
+    scriptEl.onload = finishLoad;
+    scriptEl.onreadystatechange = function () {
+      if (this.readyState === 'complete' || this.readyState === 'loaded') {
+        finishLoad();
+      }
+    };
+    scriptEl.onerror = function () {
+      if (done) {
+        return;
+      }
+      done = true;
+      onFailure();
+    };
+
+    activeScriptEl = scriptEl;
+    document.body.appendChild(scriptEl);
+  }
+
+  function openChapter(meta) {
+    currentChapterMeta = meta;
+    currentSubject = meta.subjectId || currentSubject;
+    appState.lastChapterId = meta.id;
+    saveState();
+
+    showQuizView();
+    clearNode(qTextEl);
+    clearNode(qImgWrap);
+    clearNode(optionsWrap);
+    removeClass(quizView, 'has-image');
+    quizChapterLabel.innerHTML = toVietnameseNFC(meta.title);
+    quizStats.innerHTML = 'Đang tải...';
+    qTextEl.innerHTML = '<div id="status-msg">Đang tải dữ liệu câu hỏi...</div>';
+
+    loadChapterScript(
+      meta,
+      function (bankData) {
+        currentQuestions = bankData.questions || [];
+        renderQuestion();
+      },
+      function () {
+        clearNode(qTextEl);
+        qTextEl.innerHTML = '<div id="status-msg">Lỗi tải tệp dữ liệu: ' + meta.file + '</div>';
+      }
+    );
+  }
+
+  function renderMathSafe(el) {
+    try {
+      if (typeof window.renderMathInElement === 'function' && el) {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: false },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    } catch (e) {
+      /* Ignore KaTeX failures */
+    }
+  }
+
+  function fitQuestionImages() {
+    var imgs;
+    var viewportH;
+    var headerH;
+    var qTextH;
+    var captionEl;
+    var captionH;
+    var optionsH;
+    var footerH;
+    var availH;
+    var perImgH;
+    var i;
+
+    if (!qImgWrap) {
+      return;
+    }
+    imgs = qImgWrap.getElementsByTagName('img');
+    if (!imgs || imgs.length === 0) {
+      return;
+    }
+
+    viewportH = window.innerHeight || document.documentElement.clientHeight || 800;
+    headerH = quizHeader ? quizHeader.offsetHeight : 0;
+    qTextH = qTextEl ? qTextEl.offsetHeight : 0;
+    captionEl = document.getElementById('q-img-caption');
+    captionH = captionEl ? captionEl.offsetHeight : 0;
+    optionsH = optionsWrap ? optionsWrap.offsetHeight : 0;
+    footerH = quizFooter ? quizFooter.offsetHeight : 0;
+
+    availH = viewportH - headerH - qTextH - captionH - optionsH - footerH - 24;
+    if (availH < 48) {
+      availH = 48;
+    }
+
+    perImgH = Math.floor(availH / imgs.length);
+    if (perImgH < 44) {
+      perImgH = 44;
+    }
+
+    for (i = 0; i < imgs.length; i += 1) {
+      imgs[i].style.maxHeight = perImgH + 'px';
+    }
+  }
+
+  function openZoom(src) {
+    if (!src) {
+      return;
+    }
+    overlayImg.src = src;
+    imgOverlay.style.display = 'block';
+  }
+
+  function closeZoom() {
+    imgOverlay.style.display = 'none';
+    overlayImg.src = '';
+    try {
+      overlayImg.removeAttribute('src');
+    } catch (e) {
+      /* Ignore */
+    }
+  }
+
+  function removeEmptyParagraphs(container) {
+    var ps = container.getElementsByTagName('p');
+    var i;
+    var p;
+    var text;
+    for (i = ps.length - 1; i >= 0; i -= 1) {
+      p = ps[i];
+      if (p.getElementsByTagName('img').length === 0) {
+        text = (p.innerText || p.textContent || '').replace(/\s+/g, '');
+        if (!text && p.parentNode) {
+          p.parentNode.removeChild(p);
+        }
+      }
+    }
+  }
+
+  function selectOption(chosenKey) {
+    var prog;
+    var q;
+    var qIdx;
+
+    if (!currentChapterMeta || !currentQuestions.length) {
+      return;
+    }
+    prog = getChapterProgress(currentChapterMeta.id);
+    qIdx = prog.idx;
+    if (prog.answers[qIdx]) {
+      return;
+    }
+    q = currentQuestions[qIdx];
+    prog.answers[qIdx] = chosenKey;
+    if (chosenKey === q.answer) {
+      prog.score += 1;
+    }
+    saveState();
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    var prog;
+    var qIdx;
+    var total;
+    var q;
+    var chosenKey;
+    var tempDiv;
+    var foundImgs;
+    var imgList = [];
+    var i;
+    var imgEl;
+    var captionEl;
+    var opt;
+    var btn;
+    var badgeText;
+    var badgeSpan;
+    var keySpan;
+    var htmlSpan;
+
+    if (!currentChapterMeta || !currentQuestions.length) {
+      return;
+    }
+
+    resetConfirmPending = false;
+    btnReset.innerHTML = 'Làm lại';
+
+    prog = getChapterProgress(currentChapterMeta.id);
+    total = currentQuestions.length;
+    if (prog.idx < 0) {
+      prog.idx = 0;
+    }
+    if (prog.idx >= total) {
+      prog.idx = total - 1;
+    }
+    qIdx = prog.idx;
+    q = currentQuestions[qIdx];
+    chosenKey = prog.answers[qIdx] || null;
+
+    quizChapterLabel.innerHTML = toVietnameseNFC(currentChapterMeta.title);
+    quizStats.innerHTML = 'Câu ' + (qIdx + 1) + '/' + total + ' | Đúng: ' + prog.score;
+
+    clearNode(qTextEl);
+    clearNode(qImgWrap);
+    clearNode(optionsWrap);
+
+    tempDiv = document.createElement('div');
+    tempDiv.innerHTML = toVietnameseNFC(q.questionHtml || '');
+    foundImgs = tempDiv.getElementsByTagName('img');
+
+    while (foundImgs.length > 0) {
+      imgEl = foundImgs[0];
+      if (imgEl.parentNode) {
+        imgEl.parentNode.removeChild(imgEl);
+      }
+      imgList.push(imgEl);
+    }
+
+    removeEmptyParagraphs(tempDiv);
+    qTextEl.innerHTML = tempDiv.innerHTML;
+    tempDiv.innerHTML = '';
+
+    if (imgList.length > 0) {
+      addClass(quizView, 'has-image');
+      for (i = 0; i < imgList.length; i += 1) {
+        imgEl = imgList[i];
+        imgEl.removeAttribute('width');
+        imgEl.removeAttribute('height');
+        imgEl.style.width = 'auto';
+        imgEl.style.height = 'auto';
+        (function (targetSrc) {
+          imgEl.onclick = function () {
+            openZoom(targetSrc);
+          };
+        })(imgEl.getAttribute('src') || imgEl.src);
+        imgEl.onload = fitQuestionImages;
+        qImgWrap.appendChild(imgEl);
+      }
+      captionEl = document.createElement('div');
+      captionEl.id = 'q-img-caption';
+      captionEl.appendChild(document.createTextNode('(Chạm vào ảnh để phóng to)'));
+      qImgWrap.appendChild(captionEl);
+    } else {
+      removeClass(quizView, 'has-image');
+    }
+
+    for (i = 0; i < q.options.length; i += 1) {
+      opt = q.options[i];
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn';
+
+      badgeText = '';
+      if (chosenKey) {
+        if (opt.key === chosenKey && opt.key === q.answer) {
+          addClass(btn, 'opt-selected');
+          badgeText = '[ĐÚNG]';
+        } else if (opt.key === chosenKey && opt.key !== q.answer) {
+          addClass(btn, 'opt-selected');
+          badgeText = '[SAI]';
+        } else if (opt.key === q.answer) {
+          addClass(btn, 'opt-correct-hint');
+          badgeText = '[ĐÚNG]';
+        }
+      }
+
+      if (badgeText) {
+        badgeSpan = document.createElement('span');
+        badgeSpan.className = 'opt-badge';
+        badgeSpan.appendChild(document.createTextNode(badgeText));
+        btn.appendChild(badgeSpan);
+      }
+
+      keySpan = document.createElement('span');
+      keySpan.className = 'opt-key';
+      keySpan.appendChild(document.createTextNode(opt.key + '.'));
+      btn.appendChild(keySpan);
+
+      htmlSpan = document.createElement('span');
+      htmlSpan.innerHTML = toVietnameseNFC(opt.html || '');
+      btn.appendChild(htmlSpan);
+
+      if (!chosenKey) {
+        (function (k) {
+          btn.onclick = function () {
+            selectOption(k);
+          };
+        })(opt.key);
+      }
+
+      optionsWrap.appendChild(btn);
+    }
+
+    if (qIdx <= 0) {
+      addClass(btnPrev, 'disabled');
+    } else {
+      removeClass(btnPrev, 'disabled');
+    }
+    if (qIdx >= total - 1) {
+      addClass(btnNext, 'disabled');
+    } else {
+      removeClass(btnNext, 'disabled');
+    }
+
+    renderMathSafe(qTextEl);
+    renderMathSafe(optionsWrap);
+
+    fitQuestionImages();
+    if (imgList.length > 0) {
+      window.setTimeout(fitQuestionImages, 60);
+    }
+  }
+
+  /* Event Bindings */
+  tabCnkl.onclick = function () {
+    currentSubject = 'cnkl';
+    menuPage = 0;
+    renderMenu();
+  };
+
+  tabCsctm.onclick = function () {
+    currentSubject = 'csctm';
+    menuPage = 0;
+    renderMenu();
+  };
+
+  btnMenuPrev.onclick = function () {
+    if (menuPage > 0) {
+      menuPage -= 1;
+      renderMenu();
+    }
+  };
+
+  btnMenuNext.onclick = function () {
+    var list = getChaptersForSubject(currentSubject);
+    var totalPages = Math.ceil(list.length / CHAPTERS_PER_PAGE);
+    if (menuPage < totalPages - 1) {
+      menuPage += 1;
+      renderMenu();
+    }
+  };
+
+  btnBackMenu.onclick = function () {
+    showMenuView();
+  };
+
+  btnPrev.onclick = function () {
+    var prog;
+    if (!currentChapterMeta || !currentQuestions.length) {
+      return;
+    }
+    prog = getChapterProgress(currentChapterMeta.id);
+    if (prog.idx > 0) {
+      prog.idx -= 1;
+      saveState();
+      renderQuestion();
+    }
+  };
+
+  btnNext.onclick = function () {
+    var prog;
+    if (!currentChapterMeta || !currentQuestions.length) {
+      return;
+    }
+    prog = getChapterProgress(currentChapterMeta.id);
+    if (prog.idx < currentQuestions.length - 1) {
+      prog.idx += 1;
+      saveState();
+      renderQuestion();
+    }
+  };
+
+  btnReset.onclick = function () {
+    var prog;
+    if (!currentChapterMeta) {
+      return;
+    }
+    if (!resetConfirmPending) {
+      resetConfirmPending = true;
+      btnReset.innerHTML = 'Xác nhận?';
+      return;
+    }
+    resetConfirmPending = false;
+    btnReset.innerHTML = 'Làm lại';
+    prog = getChapterProgress(currentChapterMeta.id);
+    prog.idx = 0;
+    prog.answers = {};
+    prog.score = 0;
+    saveState();
+    renderQuestion();
+  };
+
+  imgOverlay.onclick = function () {
+    closeZoom();
+  };
+
+  window.onresize = fitQuestionImages;
+  window.onorientationchange = fitQuestionImages;
+
+  /* App Initialization */
+  loadState();
+  if (appState.lastChapterId) {
+    var lastMeta = findManifestById(appState.lastChapterId);
+    if (lastMeta) {
+      openChapter(lastMeta);
+      return;
+    }
+  }
+  showMenuView();
+})();
+</script>
+</body>
+</html>
